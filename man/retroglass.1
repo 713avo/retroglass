@@ -1,0 +1,117 @@
+.TH RETROGLASS 1 "December 2026" "RetroGlass 1.0.0" "User Commands"
+.SH NAME
+retroglass \- vintage CRT and teleprinter terminal emulator for local shells and serial ports
+.SH SYNOPSIS
+.B retroglass
+[\fIOPTIONS\fR]
+.SH DESCRIPTION
+.B retroglass
+is a lightweight C11 + SDL2 + OpenGL 3.3 Core retro terminal emulator that connects
+either to a local login shell (\fB$SHELL\fR on a POSIX PTY, the default mode) or to
+a hardware serial port (\fB\-D\fR/\fB\-\-device\fR).
+.PP
+It renders a VT100/xterm/UTF-8 terminal with ANSI 16, xterm-256, and 24-bit TrueColor
+support, a 2,000-line scrollback buffer, FreeType2 + Fontconfig Nerd Fonts fallback,
+and a multi-pass OpenGL CRT shader pipeline (dual-FBO phosphor persistence, barrel
+curvature, bloom, derivative anti-aliased scanlines, and continuous greenbar paper
+simulation) framed inside 9 vintage and sci-fi terminal bezels.
+.SH OPTIONS
+.TP
+.BI \-t ", " \-\-term " name"
+Select terminal skin:
+\fBvt430\fR (retro-futuristic neon-violet phosphor with animated Larson scanner; default),
+\fBvt100\fR (1978 DEC VT100, P4 cool blue-white),
+\fBvt220\fR (1983 DEC VT220, P31 green),
+\fBvt240\fR (1983 DEC VT240/VR201, P3 amber),
+\fBvt52\fR (1975 DEC VT52 DECscope, P4 white 7x7 dot-matrix),
+\fBvt05\fR (1970 DEC VT05, P4 pale cyan-white 5x7 dot-matrix),
+\fBla30\fR (1970 DEC LA30 DECwriter continuous greenbar tractor-feed paper; alias \fBdecwriter\fR),
+\fBvtrek\fR (Starfleet LCARS subspace console; aliases \fBlcars\fR, \fBtrek\fR), or
+or \fBamiga\fR (Commodore 1084S-inspired monitor with full-screen Workbench 1.3 AmigaShell, automatic system Topaz 8 font detection via Fontconfig, and orange block cursor; aliases \fB1084s\fR, \fBwb13\fR).
+.TP
+.B \-s, \-\-shell
+Start a local login shell (\fB$SHELL\fR) on a POSIX PTY (\fBTERM=xterm-256color\fR).
+This is the default mode when \fB\-D\fR is not specified.
+.TP
+.BI \-D ", " \-\-device " dev"
+Connect to a hardware serial port device (e.g. \fI/dev/ttyACM0\fR or \fI/dev/ttyUSB0\fR)
+in raw 8N1 mode with DTR/RTS asserted.
+.TP
+.BI \-b ", " \-\-baud " rate"
+Serial baud rate used with \fB\-D\fR/\fB\-\-device\fR (300..921600, default: \fB115200\fR).
+.TP
+.B \-c, \-\-color
+Enable hybrid color mode: preserve the active terminal's primary phosphor color for
+default text, cursor, and glass background while rendering explicit ANSI 16, xterm-256,
+and 24-bit TrueColor sequences in full RGB.
+.TP
+.B \-a, \-\-auto
+Enable Auto-Zoom mode: start showing the full terminal bezel, smoothly zoom into the
+4:3 CRT tube when typing or scrolling, and smoothly zoom back out after 3 seconds of
+inactivity.
+.TP
+.B \-\-no\-bezel
+Hide the front terminal bezel (frameless 4:3 CRT).
+.TP
+.B \-\-no\-crt
+Disable CRT curvature, scanlines, and bloom effects.
+.TP
+.BI \-\-cols " N"
+Terminal width in columns, 40..132 (default: 80).
+.TP
+.BI \-\-rows " N"
+Terminal height in rows, 12..50 (default: 24).
+.TP
+.B \-\-headless
+Run without GUI, bridging the PTY or serial port directly to stdin/stdout.
+Press \fBCtrl\-]\fR to exit.
+.TP
+.B \-v, \-\-version
+Print version information and exit.
+.TP
+.B \-h, \-\-help
+Display usage summary and exit.
+.SH HOTKEYS
+.TP
+.B Ctrl+Shift+1 .. Ctrl+Shift+9
+Switch terminal skin live (VT-430, VT100, VT220, VT240, VT52, VT05, LA30, VTREK, Amiga 1084S).
+.TP
+.B Ctrl+Shift+0
+Toggle hybrid color mode (primary phosphor + ANSI 16 / xterm-256 / TrueColor).
+.TP
+.B Ctrl+Shift+A
+Toggle Auto-Zoom mode on or off.
+.TP
+.B Ctrl+Shift+B
+Toggle front terminal bezel on or off.
+.TP
+.B Ctrl+Shift+C
+Toggle CRT shader effects on or off.
+.TP
+.B Ctrl+Shift+R
+Reset terminal display (and send a serial BREAK signal when using \fB\-D\fR).
+.TP
+.B Mouse Wheel
+Scroll back and forward through the 2,000-line scrollback buffer (3 lines per notch).
+.TP
+.B Shift+PageUp / Shift+PageDown / Shift+Home / Shift+End
+Scroll back or forward half a page, or jump to the top or bottom of the scrollback buffer.
+.TP
+.B Shift+F11
+Smoothly animate zoom in/out on the 4:3 CRT screen area.
+.TP
+.B F11 / Alt+Enter
+Toggle fullscreen mode.
+.SH EXAMPLES
+.TP
+Launch a local shell on the VT-430 skin with Auto-Zoom and hybrid color:
+.B retroglass \-a \-c
+.TP
+Launch a local shell inside a Commodore 1084S running Amiga Workbench 1.3:
+.B retroglass \-t amiga \-a
+.TP
+Connect a DEC VT100 terminal to a USB serial console at 115200 baud:
+.B retroglass \-t vt100 \-D /dev/ttyACM0 \-b 115200
+.SH SEE ALSO
+.BR stty (1),
+.BR make (1)

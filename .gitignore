@@ -1,0 +1,5 @@
+*.o
+/retroglass
+*.swp
+*~
+.DS_Store
